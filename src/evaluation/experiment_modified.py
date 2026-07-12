@@ -28,6 +28,12 @@ def build_transforms(image_size=224):
         transforms.Resize((image_size, image_size)),
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(10),
+        transforms.ColorJitter(
+            brightness=0.1,
+            contrast=0.1,
+            saturation=0.05,
+            hue=0.01,
+        ),
         transforms.ToTensor(),
         transforms.Normalize(
             mean=[0.485, 0.456, 0.406],
@@ -41,6 +47,67 @@ def build_transforms(image_size=224):
         transforms.Normalize(
             mean=[0.485, 0.456, 0.406],
             std=[0.229, 0.224, 0.225]
+        )
+    ])
+
+    return train_tfms, val_tfms
+
+def build_transforms_experiment(
+    image_size=224,
+    use_flip=False,
+    use_rotation=False,
+    use_affine=False,
+    use_color_jitter=False,
+):
+    train_steps = [
+        transforms.Resize((image_size, image_size))
+    ]
+
+    if use_flip:
+        train_steps.append(
+            transforms.RandomHorizontalFlip(p=0.5)
+        )
+
+    if use_rotation:
+        train_steps.append(
+            transforms.RandomRotation(10)
+        )
+
+    if use_affine:
+        train_steps.append(
+            transforms.RandomAffine(
+                degrees=0,
+                translate=(0.05, 0.05),
+                scale=(0.95, 1.05),
+            )
+        )
+
+    if use_color_jitter:
+        train_steps.append(
+            transforms.ColorJitter(
+                brightness=0.1,
+                contrast=0.1,
+                saturation=0.05,
+                hue=0.01,
+            )
+        )
+
+    train_steps.extend([
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225],
+        )
+    ])
+
+    train_tfms = transforms.Compose(train_steps)
+
+    val_tfms = transforms.Compose([
+        transforms.Resize((image_size, image_size)),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225],
         )
     ])
 
